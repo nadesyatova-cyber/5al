@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>5 нейросетей для бьюти-мастера — Надежда Балдина</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #C9A84C;
+    --gold-light: #E8C97A;
+    --gold-dim: #7a6030;
+    --purple: #4A1F6B;
+    --dark: #0E0A14;
+    --darker: #080510;
+    --text: #E8E0F0;
+    --text-dim: #9A8FB0;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--darker);
+    color: var(--text);
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 300;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 100;
+    opacity: 0.5;
+  }
+  .glow-orb { position: fixed; border-radius: 50%; filter: blur(120px); pointer-events: none; z-index: 0; }
+  .glow-orb-1 { width: 500px; height: 500px; background: radial-gradient(circle, rgba(74,31,107,0.4) 0%, transparent 70%); top: -100px; right: -100px; }
+  .glow-orb-2 { width: 400px; height: 400px; background: radial-gradient(circle, rgba(201,168,76,0.1) 0%, transparent 70%); bottom: 100px; left: -100px; }
+
+  .container { max-width: 720px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 1; }
+
+  .hero { padding: 80px 0 56px; text-align: center; }
+
+  .hero h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(36px, 8vw, 64px);
+    font-weight: 300;
+    line-height: 1.1;
+    margin-bottom: 12px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.2s forwards;
+  }
+  .hero h1 em { font-style: italic; color: var(--gold-light); }
+
+  .hero-sub {
+    font-size: 13px;
+    color: var(--text-dim);
+    letter-spacing: 0.06em;
+    margin-bottom: 32px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.4s forwards;
+  }
+
+  .savings-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    background: rgba(201,168,76,0.07);
+    border: 1px solid rgba(201,168,76,0.3);
+    padding: 12px 24px;
+    margin-bottom: 36px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.55s forwards;
+  }
+  .savings-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 26px; font-weight: 600;
+    color: var(--gold-light); white-space: nowrap;
+  }
+  .savings-sep { width: 1px; height: 28px; background: rgba(201,168,76,0.25); flex-shrink: 0; }
+  .savings-text { font-size: 11px; color: var(--text-dim); letter-spacing: 0.04em; text-align: left; line-height: 1.55; }
+
+  .hero-story {
+    background: rgba(74,31,107,0.12);
+    border: 1px solid rgba(201,168,76,0.12);
+    padding: 28px 32px;
+    text-align: left;
+    font-size: 14px; line-height: 1.85;
+    color: var(--text-dim);
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.7s forwards;
+  }
+  .hero-story strong { color: var(--text); font-weight: 500; }
+  .hero-story .hl { color: var(--gold); font-weight: 500; }
+
+  .divider {
+    display: flex; align-items: center; gap: 16px;
+    margin: 52px 0 44px;
+    opacity: 0; animation: fadeUp 0.6s ease 1s forwards;
+  }
+  .divider-line { flex: 1; height: 1px; background: linear-gradient(90deg, transparent, rgba(201,168,76,0.3), transparent); }
+  .divider-text { font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--gold-dim); white-space: nowrap; }
+
+  .tools-list { display: flex; flex-direction: column; gap: 2px; }
+
+  .tool-card {
+    background: rgba(14,10,20,0.8);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-left: 2px solid transparent;
+    cursor: pointer;
+    transition: border-color 0.3s, background 0.3s;
+    opacity: 0; transform: translateY(20px); overflow: hidden;
+  }
+  .tool-card:nth-child(1) { animation: fadeUp 0.6s ease 1.1s forwards; }
+  .tool-card:nth-child(2) { animation: fadeUp 0.6s ease 1.22s forwards; }
+  .tool-card:nth-child(3) { animation: fadeUp 0.6s ease 1.34s forwards; }
+  .tool-card:nth-child(4) { animation: fadeUp 0.6s ease 1.46s forwards; }
+  .tool-card:nth-child(5) { animation: fadeUp 0.6s ease 1.58s forwards; }
+
+  .tool-card:hover { border-left-color: var(--gold); background: rgba(74,31,107,0.18); }
+  .tool-card.open { border-left-color: var(--gold); background: rgba(74,31,107,0.14); }
+
+  .tool-header { display: flex; align-items: center; gap: 18px; padding: 20px 24px; }
+
+  .tool-icon {
+    width: 48px; height: 48px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; position: relative; overflow: hidden;
+  }
+  .tool-icon svg { width: 26px; height: 26px; }
+  .tool-num-badge {
+    position: absolute; bottom: 2px; right: 4px;
+    font-size: 9px; font-weight: 600; letter-spacing: 0.05em;
+    color: rgba(255,255,255,0.25);
+    font-family: 'Montserrat', sans-serif;
+  }
+
+  .icon-claude  { background: linear-gradient(135deg, #1a0830, #3a1260); }
+  .icon-chatgpt { background: linear-gradient(135deg, #051a10, #0a4a28); }
+  .icon-canva   { background: linear-gradient(135deg, #050f2a, #0a2f80); }
+  .icon-capcut  { background: linear-gradient(135deg, #1a0808, #4a0a14); }
+  .icon-suno    { background: linear-gradient(135deg, #08082a, #1a0860); }
+
+  .tool-info { flex: 1; }
+  .tool-name { font-size: 15px; font-weight: 500; color: var(--text); margin-bottom: 3px; letter-spacing: 0.02em; }
+  .tool-tagline { font-size: 11px; color: var(--text-dim); letter-spacing: 0.05em; text-transform: uppercase; }
+
+  .tool-arrow { color: var(--gold-dim); font-size: 16px; transition: transform 0.3s, color 0.3s; }
+  .tool-card.open .tool-arrow { transform: rotate(180deg); color: var(--gold); }
+
+  .tool-body { max-height: 0; overflow: hidden; transition: max-height 0.4s ease; }
+  .tool-body-inner {
+    padding: 20px 24px 24px 90px;
+    border-top: 1px solid rgba(255,255,255,0.05);
+  }
+  .tool-desc { font-size: 13px; line-height: 1.85; color: var(--text-dim); margin-bottom: 16px; }
+  .tool-desc strong { color: var(--text); font-weight: 500; }
+
+  .tool-uses { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 14px; }
+  .use-tag {
+    font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--gold); border: 1px solid rgba(201,168,76,0.22);
+    padding: 4px 11px;
+  }
+  .tool-result {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 15px; font-style: italic; color: var(--gold-light);
+  }
+
+  .bottom {
+    margin: 64px 0 80px; text-align: center;
+    opacity: 0; animation: fadeUp 0.8s ease 1.9s forwards;
+  }
+  .bottom-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(26px, 5vw, 40px); font-weight: 300; line-height: 1.3;
+    margin-bottom: 16px;
+  }
+  .bottom-title em { font-style: italic; color: var(--gold-light); }
+  .bottom-text {
+    font-size: 13px; color: var(--text-dim); line-height: 1.8;
+    margin: 0 auto 32px; max-width: 460px;
+  }
+  .cta-btn {
+    display: inline-block;
+    background: linear-gradient(135deg, var(--gold), var(--gold-light), var(--gold));
+    color: var(--darker);
+    font-family: 'Montserrat', sans-serif;
+    font-size: 11px; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase;
+    padding: 16px 42px; text-decoration: none;
+    transition: opacity 0.2s, transform 0.2s;
+  }
+  .cta-btn:hover { opacity: 0.85; transform: translateY(-1px); }
+
+  .author {
+    margin-top: 40px; padding-top: 32px;
+    border-top: 1px solid rgba(255,255,255,0.06);
+    display: flex; align-items: center; justify-content: center; gap: 16px;
+  }
+  .author-avatar {
+    width: 44px; height: 44px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--purple), var(--gold-dim));
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Cormorant Garamond', serif; font-size: 18px; color: var(--gold-light);
+    flex-shrink: 0;
+  }
+  .author-name { font-size: 13px; font-weight: 500; color: var(--text); }
+  .author-role { font-size: 11px; color: var(--text-dim); letter-spacing: 0.04em; }
+
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+  @media (max-width: 500px) {
+    .tool-body-inner { padding-left: 24px; }
+    .hero-story { padding: 20px; }
+    .savings-badge { flex-direction: column; gap: 8px; }
+    .savings-sep { width: 40px; height: 1px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="glow-orb glow-orb-1"></div>
+<div class="glow-orb glow-orb-2"></div>
+
+<div class="container">
+
+  <div class="hero">
+    <h1>5 нейросетей,<br>которые я использую<br><em>каждый день</em></h1>
+    <p class="hero-sub">Вместо дизайнера, сммщика и копирайтера</p>
+
+    <div class="savings-badge">
+      <div class="savings-num">−50 000 ₽/мес</div>
+      <div class="savings-sep"></div>
+      <div class="savings-text">столько я экономлю<br>на команде контента</div>
+    </div>
+
+    <div class="hero-story">
+      <strong>Полгода назад я платила дизайнеру за каждый пост.</strong> Ждала правок, объясняла задачи, зависела от чужого расписания. Отдельно — СММщик. Отдельно — тексты. В сумме уходило больше 50 000 рублей в месяц только на контент.<br><br>
+      Сейчас я <span class="hl">оптимизировала команду</span> и закрываю весь контент сама. Посты, рилс, дизайн, контент-план для студии и онлайн-проекта — 20 минут там, где раньше уходили дни.<br><br>
+      Вот 5 инструментов, без которых это было бы невозможно.
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="divider-line"></div>
+    <div class="divider-text">Нажми на каждый — читай подробнее</div>
+    <div class="divider-line"></div>
+  </div>
+
+  <div class="tools-list">
+
+    <div class="tool-card" onclick="toggle(this)">
+      <div class="tool-header">
+        <div class="tool-icon icon-claude">
+          <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="24" cy="24" rx="14" ry="8" stroke="#C9A84C" stroke-width="2.5" fill="none"/>
+            <ellipse cx="24" cy="24" rx="14" ry="8" stroke="#C9A84C" stroke-width="2.5" fill="none" transform="rotate(60 24 24)"/>
+            <ellipse cx="24" cy="24" rx="14" ry="8" stroke="#C9A84C" stroke-width="2.5" fill="none" transform="rotate(120 24 24)"/>
+            <circle cx="24" cy="24" r="3" fill="#E8C97A"/>
+          </svg>
+          <span class="tool-num-badge">01</span>
+        </div>
+        <div class="tool-info">
+          <div class="tool-name">Claude (Anthropic)</div>
+          <div class="tool-tagline">Тексты · Стратегия · Контент-планы</div>
+        </div>
+        <div class="tool-arrow">↓</div>
+      </div>
+      <div class="tool-body">
+        <div class="tool-body-inner">
+          <p class="tool-desc">
+            Мой главный инструмент каждый день. <strong>Claude пишет тоньше, чем ChatGPT</strong> — держит твой стиль, понимает контекст, не говорит казённым языком.<br><br>
+            Посты в Instagram и Threads, контент-планы на месяц, скрипты рилс, цепочки прогрева, лид-магниты — всё это я пишу здесь. Включая этот материал.
+          </p>
+          <div class="tool-uses">
+            <span class="use-tag">Посты и сторис</span>
+            <span class="use-tag">Контент-план</span>
+            <span class="use-tag">Скрипты рилс</span>
+            <span class="use-tag">Цепочки прогрева</span>
+          </div>
+          <div class="tool-result">→ Экономит 3–4 часа в день на текстах</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tool-card" onclick="toggle(this)">
+      <div class="tool-header">
+        <div class="tool-icon icon-chatgpt">
+          <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M38.5 20.5a8 8 0 00-1-6.5 8.5 8.5 0 00-9.1-4A8 8 0 0021 7a8.5 8.5 0 00-8.1 5.9 8 8 0 00-5.4 3.9 8.5 8.5 0 001 9.7 8 8 0 001 6.5 8.5 8.5 0 009.1 4A8 8 0 0027 41a8.5 8.5 0 008.1-5.9 8 8 0 005.4-3.9 8.5 8.5 0 00-2-10.6z" stroke="#10a37f" stroke-width="2" fill="none"/>
+            <path d="M16 28l-1.5-4.5 8-4.5 8 4.5-1.5 4.5" stroke="#10a37f" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+            <path d="M22.5 19v-5M25.5 19v-5" stroke="#10a37f" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+          <span class="tool-num-badge">02</span>
+        </div>
+        <div class="tool-info">
+          <div class="tool-name">ChatGPT (DALL·E)</div>
+          <div class="tool-tagline">Генерация изображений · Визуалы</div>
+        </div>
+        <div class="tool-arrow">↓</div>
+      </div>
+      <div class="tool-body">
+        <div class="tool-body-inner">
+          <p class="tool-desc">
+            Раньше я объясняла дизайнеру: «сделай мягко, тёмно, золото, загадочно» — и получала совсем не то. Теперь <strong>описываю образ текстом и получаю картинку за 30 секунд.</strong><br><br>
+            Уникальные визуалы для постов, фоны для рилс, обложки — без ТЗ, без правок, без ожидания.
+          </p>
+          <div class="tool-uses">
+            <span class="use-tag">Фото-визуалы</span>
+            <span class="use-tag">Обложки</span>
+            <span class="use-tag">Фоны для рилс</span>
+            <span class="use-tag">Брендинг</span>
+          </div>
+          <div class="tool-result">→ Заменила дизайнера полностью</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tool-card" onclick="toggle(this)">
+      <div class="tool-header">
+        <div class="tool-icon icon-canva">
+          <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="24" cy="24" r="16" stroke="#7B68EE" stroke-width="2" fill="none"/>
+            <path d="M32 24c0 4.4-3.6 8-8 8s-8-3.6-8-8 3.6-8 8-8c2.5 0 4.7 1.1 6.2 2.9" stroke="#7B68EE" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+            <path d="M30 18l2 3.5-3.5.5" stroke="#7B68EE" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          </svg>
+          <span class="tool-num-badge">03</span>
+        </div>
+        <div class="tool-info">
+          <div class="tool-name">Canva</div>
+          <div class="tool-tagline">Дизайн постов · Прайсы · Материалы</div>
+        </div>
+        <div class="tool-arrow">↓</div>
+      </div>
+      <div class="tool-body">
+        <div class="tool-body-inner">
+          <p class="tool-desc">
+            Canva — это не просто шаблоны. <strong>С AI-функциями внутри это полноценный дизайнер.</strong> Magic Write пишет подписи, Background Remover убирает фон за секунду, Magic Design собирает пост из текста.<br><br>
+            Прайс для студии, карусель для Instagram, баннер для акции — всё в одном месте, всё в твоём стиле.
+          </p>
+          <div class="tool-uses">
+            <span class="use-tag">Посты-карусели</span>
+            <span class="use-tag">Прайсы</span>
+            <span class="use-tag">Highlights</span>
+            <span class="use-tag">Презентации</span>
+          </div>
+          <div class="tool-result">→ 15 минут — и у тебя красивый пост</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tool-card" onclick="toggle(this)">
+      <div class="tool-header">
+        <div class="tool-icon icon-capcut">
+          <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="8" y="8" width="14" height="32" rx="3" fill="#FE2C55" opacity="0.9"/>
+            <rect x="26" y="8" width="14" height="32" rx="3" fill="#FE2C55" opacity="0.5"/>
+            <path d="M14 20l12 4-12 4v-8z" fill="white" opacity="0.9"/>
+          </svg>
+          <span class="tool-num-badge">04</span>
+        </div>
+        <div class="tool-info">
+          <div class="tool-name">CapCut</div>
+          <div class="tool-tagline">Монтаж рилс · Субтитры · Эффекты</div>
+        </div>
+        <div class="tool-arrow">↓</div>
+      </div>
+      <div class="tool-body">
+        <div class="tool-body-inner">
+          <p class="tool-desc">
+            Монтировала рилс руками — уходило полтора часа на один ролик. Теперь <strong>CapCut ставит субтитры автоматически, подбирает музыку, предлагает переходы.</strong><br><br>
+            Снимаешь видео — закидываешь в CapCut — через 20 минут готовый рилс. Без монтажёра, без курсов.
+          </p>
+          <div class="tool-uses">
+            <span class="use-tag">Авто-субтитры</span>
+            <span class="use-tag">Монтаж рилс</span>
+            <span class="use-tag">Трендовые эффекты</span>
+            <span class="use-tag">Подбор музыки</span>
+          </div>
+          <div class="tool-result">→ Рилс с нуля за 20 минут</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tool-card" onclick="toggle(this)">
+      <div class="tool-header">
+        <div class="tool-icon icon-suno">
+          <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M20 8h8v20a8 8 0 11-8 0V8z" stroke="#A78BFA" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+            <circle cx="24" cy="36" r="4" stroke="#A78BFA" stroke-width="2" fill="none"/>
+            <path d="M20 14h8" stroke="#A78BFA" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M20 19h8" stroke="#A78BFA" stroke-width="1.8" stroke-linecap="round" opacity="0.6"/>
+          </svg>
+          <span class="tool-num-badge">05</span>
+        </div>
+        <div class="tool-info">
+          <div class="tool-name">Suno AI</div>
+          <div class="tool-tagline">Уникальная музыка · Атмосфера бренда</div>
+        </div>
+        <div class="tool-arrow">↓</div>
+      </div>
+      <div class="tool-body">
+        <div class="tool-body-inner">
+          <p class="tool-desc">
+            Бонус, о котором мало кто знает. <strong>Suno генерирует музыку под твоё описание за 30 секунд.</strong> Никаких проблем с авторскими правами, никаких одинаковых треков как у всех.<br><br>
+            Описываешь: «спокойная, роскошная, для бьюти-контента» — и получаешь уникальный трек именно под твой бренд.
+          </p>
+          <div class="tool-uses">
+            <span class="use-tag">Музыка для рилс</span>
+            <span class="use-tag">Без авторских прав</span>
+            <span class="use-tag">Атмосфера бренда</span>
+            <span class="use-tag">Сторис</span>
+          </div>
+          <div class="tool-result">→ Звук, который отличает тебя от всех</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="bottom">
+    <h2 class="bottom-title">Это не будущее.<br><em>Это уже сейчас.</em></h2>
+    <p class="bottom-text">
+      Пока одни мастера ждут дизайнера и платят сммщику — другие делают всё сами, быстрее и дешевле. Я прошла этот путь. Теперь помогаю пройти тебе.
+    </p>
+    <a href="https://t.me/m/jrdfMBZLZWYy" target="_blank" class="cta-btn">Записаться на бесплатный разбор →</a>
+
+    <div class="author">
+      <div class="author-avatar">Н</div>
+      <div style="text-align:left">
+        <div class="author-name">Надежда Балдина</div>
+        <div class="author-role">Владелец студии · Наставник бьюти-экспертов</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  function toggle(card) {
+    const body = card.querySelector('.tool-body');
+    const isOpen = card.classList.contains('open');
+    document.querySelectorAll('.tool-card').forEach(c => {
+      c.classList.remove('open');
+      c.querySelector('.tool-body').style.maxHeight = '0';
+    });
+    if (!isOpen) {
+      card.classList.add('open');
+      body.style.maxHeight = body.scrollHeight + 'px';
+    }
+  }
+</script>
+</body>
+</html>
